@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.log
+panel-preview.png
+.DS_Store
