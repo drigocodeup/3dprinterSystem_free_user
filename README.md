@@ -1,27 +1,131 @@
 # Anet Lab — painel USB para Anet A8
 
-Interface web local para controlar uma Anet A8/Repetier por Web Serial, testada
-com o adaptador CH340 em 115200 baud.
+Interface web para controlar uma Anet A8 com firmware Repetier diretamente pelo
+USB. A impressora foi identificada como `USB-SERIAL CH340 (COM13)` e respondeu
+corretamente em `115200 baud`.
 
-## Executar
+## Opção 1 — usar o painel publicado
 
-Use Chrome ou Microsoft Edge no computador conectado à impressora:
+1. Conecte e ligue a impressora.
+2. Abra o painel em um computador usando **Google Chrome** ou **Microsoft Edge**:
 
-```powershell
-npm install
-npm run dev
+   <https://anet-lab-usb.diguinho88.chatgpt.site>
+
+3. Entre com a conta autorizada, caso seja solicitado.
+4. Clique em **Conectar USB**.
+5. Na janela do navegador, escolha `USB-SERIAL CH340 (COM13)`.
+6. Aguarde o indicador mudar para **Conectada** e as temperaturas aparecerem.
+
+O site não controla a impressora remotamente. Depois da autorização, a
+comunicação acontece diretamente entre o navegador deste computador e a porta
+USB.
+
+## Opção 2 — executar localmente no Windows
+
+### Requisitos
+
+- Impressora ligada e conectada por USB.
+- Node.js instalado.
+- Google Chrome ou Microsoft Edge.
+
+Abra o Prompt de Comando ou o PowerShell nesta pasta:
+
+```text
+C:\Users\CESS UFF\Projetos_CESS\Impressora3Dtronxy
 ```
 
-Abra `http://127.0.0.1:5173`, clique em **Conectar USB** e selecione
+Uma forma simples é abrir a pasta no Explorador de Arquivos, clicar na barra de
+endereço, escrever `cmd` ou `powershell` e pressionar Enter.
+
+### Primeira execução
+
+#### Usando o Prompt de Comando — CMD
+
+Se o terminal começa com uma linha semelhante a
+`Microsoft Windows [versão ...]`, use estes comandos **sem `&`**:
+
+```bat
+cd /d "C:\Users\CESS UFF\Projetos_CESS\Impressora3Dtronxy"
+"C:\Program Files\nodejs\npm.cmd" install
+"C:\Program Files\nodejs\npm.cmd" run dev
+```
+
+#### Usando o PowerShell
+
+No PowerShell, use:
+
+```powershell
+cd "C:\Users\CESS UFF\Projetos_CESS\Impressora3Dtronxy"
+& "C:\Program Files\nodejs\npm.cmd" install
+& "C:\Program Files\nodejs\npm.cmd" run dev
+```
+
+O terminal mostrará o endereço local. Normalmente será:
+
+```text
+http://127.0.0.1:3000
+```
+
+Abra esse endereço no Chrome ou Edge, clique em **Conectar USB** e escolha
 `USB-SERIAL CH340 (COM13)`.
 
-O navegador exige que a conexão serial seja iniciada por um clique do usuário.
-Nenhum servidor recebe os comandos ou dados da impressora.
+Mantenha a janela do PowerShell aberta enquanto estiver usando o painel. Para
+encerrar o servidor, volte ao PowerShell e pressione `Ctrl+C`.
+
+### Próximas execuções
+
+Depois que as dependências já estiverem instaladas, basta executar um dos
+blocos abaixo.
+
+No Prompt de Comando — CMD:
+
+```bat
+cd /d "C:\Users\CESS UFF\Projetos_CESS\Impressora3Dtronxy"
+"C:\Program Files\nodejs\npm.cmd" run dev
+```
+
+No PowerShell:
+
+```powershell
+cd "C:\Users\CESS UFF\Projetos_CESS\Impressora3Dtronxy"
+& "C:\Program Files\nodejs\npm.cmd" run dev
+```
+
+Não é necessário repetir `npm install` em todas as execuções.
+
+## Se a porta COM13 não aparecer
+
+1. Feche Cura, Repetier-Host e qualquer outro programa que possa estar usando a
+   porta serial.
+2. Desconecte e conecte novamente o cabo USB.
+3. Atualize a página e clique novamente em **Conectar USB**.
+4. Confirme no Gerenciador de Dispositivos do Windows se aparece
+   `USB-SERIAL CH340`.
+5. Use Chrome ou Edge; Firefox não oferece a Web Serial API necessária.
+
+Somente um programa pode usar a porta COM por vez.
+
+## Controles disponíveis
+
+- Leitura das temperaturas do bico e da mesa.
+- Aquecimento e desligamento dos aquecedores.
+- Movimento manual dos eixos X, Y e Z.
+- Home dos eixos.
+- Desativação dos motores para nivelamento manual.
+- Controle da ventoinha.
+- Extrusão e retração de filamento.
+- Terminal para comandos G-code.
+- Transmissão de arquivos `.gcode`, `.gco` e `.gc`.
+- Cancelamento e parada de emergência.
 
 ## Segurança
 
-- Limites iniciais: 200 × 200 × 250 mm.
-- Bico limitado a 260 °C e mesa a 110 °C.
+- Perfil inicial: 200 × 200 × 250 mm.
+- Bico limitado pela interface a 260 °C.
+- Mesa limitada pela interface a 110 °C.
 - Extrusão bloqueada abaixo de 170 °C.
-- Home, descida do Z, comandos sensíveis e parada de emergência pedem confirmação.
-- O painel não substitui supervisão presencial, nivelamento ou inspeção elétrica.
+- Home, descida do Z, comandos sensíveis e parada de emergência pedem
+  confirmação.
+- Não deixe uma impressão USB sem supervisão.
+- Observe a primeira camada e mantenha acesso ao interruptor da impressora.
+- O painel não substitui nivelamento, inspeção elétrica ou manutenção.

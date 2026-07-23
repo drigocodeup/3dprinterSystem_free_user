@@ -71,7 +71,14 @@ document.querySelector('#app').innerHTML = `
             <button data-move="Y-" aria-label="Mover Y negativo">↓<small>Y−</small></button>
           </div>
           <div class="z-jog"><button data-move="Z+">＋ <small>Z subir</small></button><div>Z</div><button data-move="Z-">− <small>Z descer</small></button></div>
-          <div class="steps"><span>PASSO</span><div><button data-step="0.1">0,1</button><button data-step="1" class="active">1</button><button data-step="10">10</button><small>mm</small></div>
+          <div class="steps"><span>DISTÂNCIA POR CLIQUE</span>
+            <div class="step-presets">
+              <button data-step="0.1">0,1</button><button data-step="1" class="active">1</button>
+              <button data-step="5">5</button><button data-step="10">10</button>
+              <button data-step="25">25</button><button data-step="50">50</button><small>mm</small>
+            </div>
+            <label class="custom-step"><span>Personalizada</span><div><input id="customStep" type="number" min="0.01" max="100" step="0.01" placeholder="Ex.: 12,5"><small>mm</small><button id="applyCustomStep" class="btn">Usar</button></div></label>
+            <p class="selected-step">Selecionada: <b id="selectedStepValue">1 mm</b></p>
             <button id="motorsOff" class="btn ghost full">Desativar motores</button>
           </div>
         </div>
@@ -248,12 +255,31 @@ $('#saveProfile').onclick = () => {
 document.querySelectorAll('[data-step]').forEach(btn => btn.onclick = () => {
   selectedStep = +btn.dataset.step;
   document.querySelectorAll('[data-step]').forEach(b => b.classList.toggle('active', b === btn));
+  $('#customStep').value = '';
+  $('#selectedStepValue').textContent = `${String(selectedStep).replace('.', ',')} mm`;
 });
+
+function applyCustomStep() {
+  const raw = String($('#customStep').value).replace(',', '.');
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0.01 || value > 100) {
+    toast('Informe uma distância entre 0,01 e 100 mm.', 'warn'); return;
+  }
+  selectedStep = Math.round(value * 100) / 100;
+  document.querySelectorAll('[data-step]').forEach(b => b.classList.remove('active'));
+  $('#selectedStepValue').textContent = `${String(selectedStep).replace('.', ',')} mm`;
+  toast(`Distância personalizada: ${String(selectedStep).replace('.', ',')} mm.`);
+}
+$('#applyCustomStep').onclick = applyCustomStep;
+$('#customStep').onkeydown = (event) => {
+  if (event.key === 'Enter') { event.preventDefault(); applyCustomStep(); }
+};
 
 document.querySelectorAll('[data-move]').forEach(btn => btn.onclick = async () => {
   if (!connectedOnly()) return;
   const m = btn.dataset.move, axis = m[0], sign = m[1] === '+' ? 1 : -1;
   if (axis === 'Z' && sign < 0 && !confirm('Mover Z para baixo pode aproximar o bico da mesa. Continuar?')) return;
+  if (selectedStep > 50 && !confirm(`Confirmar deslocamento de ${selectedStep} mm no eixo ${axis}?`)) return;
   await send('G91'); await send(`G1 ${axis}${sign * selectedStep} F${axis === 'Z' ? 300 : 1800}`); await send('G90'); await send('M114');
 });
 
