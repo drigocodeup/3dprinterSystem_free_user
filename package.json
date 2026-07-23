@@ -4,13 +4,16 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "dev": "vinext dev --hostname 127.0.0.1",
+    "build": "vinext build && node scripts/copy-hosting.mjs",
+    "start": "vinext start"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^6.0.7"
+    "@vitejs/plugin-react": "^5.1.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "vinext": "1.0.0-beta.3",
+    "vite": "^8.0.0"
   },
   "devDependencies": {}
 }
