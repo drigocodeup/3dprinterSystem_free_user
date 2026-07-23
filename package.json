@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vinext dev --hostname 127.0.0.1",
-    "build": "vinext build && node scripts/copy-hosting.mjs",
+    "build": "vinext build && rolldown dist/server/entry.js --file dist/server/index.js --format esm --platform browser --no-codeSplitting && node scripts/copy-hosting.mjs",
     "start": "vinext start"
   },
   "dependencies": {
