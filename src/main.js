@@ -101,7 +101,7 @@ document.querySelector('#app').innerHTML = `
       <article class="panel print-panel">
         <div class="panel-title"><div><span class="eyebrow">IMPRESSÃO USB</span><h2>Arquivo G-code</h2></div></div>
         <label class="dropzone" id="dropzone"><input id="gcodeFile" type="file" accept=".gcode,.gco,.gc"><span>＋</span><b>Escolher arquivo G-code</b><small>O arquivo será transmitido linha a linha pela COM13</small></label>
-        <div id="fileInfo" class="file-info hidden"><span><b id="fileName"></b><small id="fileMeta"></small></span><button id="startPrint" class="btn primary">Iniciar</button><button id="pausePrint" class="btn ghost" disabled>Pausar</button><button id="cancelPrint" class="btn danger" disabled>Cancelar</button></div>
+        <div id="fileInfo" class="file-info hidden"><span><b id="fileName"></b><small id="fileMeta"></small><small id="printStatus">Pronto para transmitir</small></span><button id="startPrint" class="btn primary">Iniciar</button><button id="pausePrint" class="btn ghost" disabled>Pausar</button><button id="cancelPrint" class="btn danger" disabled>Cancelar</button></div>
         <div class="print-progress"><span id="printBar"></span></div>
       </article>
       <article class="panel console-panel">
@@ -217,15 +217,24 @@ async function send(command, show = true) {
   await state.writer.write(new TextEncoder().encode(`${command.trim()}\n`));
 }
 
-function waitForOk(timeout = 12000) {
+function waitForOk(timeout = 30000, command = '') {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { state.awaitingOk = null; reject(new Error('Tempo de resposta excedido')); }, timeout);
+    const timer = setTimeout(() => {
+      state.awaitingOk = null;
+      reject(new Error(`Sem confirmação para: ${command} (${Math.round(timeout / 1000)} s)`));
+    }, timeout);
     state.awaitingOk = (line) => { clearTimeout(timer); resolve(line); };
   });
 }
 
 async function sendAndWait(command) {
-  const pending = waitForOk(); await send(command, false); return pending;
+  // Aquecimento com espera e homing levam muito mais que um comando comum.
+  const timeout = /^(M109|M190)\b/i.test(command) ? 15 * 60 * 1000
+    : /^(G28|G29|G30)\b/i.test(command) ? 3 * 60 * 1000
+    : 30 * 1000;
+  const pending = waitForOk(timeout, command);
+  await send(command, true);
+  return pending;
 }
 
 $('#connectBtn').onclick = () => state.connected ? disconnect() : connect();
@@ -320,9 +329,22 @@ $('#clearLog').onclick = () => $('#console').innerHTML = '<span class="muted">Te
 $('#gcodeFile').onchange = async (e) => {
   const file = e.target.files[0]; if (!file) return;
   const raw = await file.text();
+  if (/^\s*(solid\b|PK\x03\x04)/i.test(raw)) {
+    selectedFileLines = [];
+    $('#fileInfo').classList.add('hidden');
+    toast('Este arquivo é um modelo STL/3MF. Fatie-o no Cura e envie o G-code gerado.', 'warn');
+    return;
+  }
   selectedFileLines = raw.split(/\r?\n/).map(l => l.replace(/;.*$/, '').trim()).filter(Boolean);
+  if (!selectedFileLines.some(line => /^(G|M|T)\d+/i.test(line))) {
+    selectedFileLines = [];
+    $('#fileInfo').classList.add('hidden');
+    toast('O arquivo não contém comandos G-code reconhecíveis.', 'warn');
+    return;
+  }
   $('#fileName').textContent = file.name;
   $('#fileMeta').textContent = `${selectedFileLines.length.toLocaleString('pt-BR')} comandos · ${(file.size/1024).toFixed(1)} KB`;
+  $('#printStatus').textContent = 'Pronto para transmitir';
   $('#fileInfo').classList.remove('hidden'); $('#printBar').style.width = '0';
 };
 
@@ -334,12 +356,22 @@ $('#startPrint').onclick = async () => {
     for (const line of selectedFileLines) {
       if (state.cancelPrint) break;
       while (state.paused) await new Promise(r => setTimeout(r, 200));
+      const progress = Math.round(state.sentLines / state.totalLines * 100);
+      if (/^M109\b/i.test(line)) $('#printStatus').textContent = `Aguardando o bico atingir a temperatura · ${progress}%`;
+      else if (/^M190\b/i.test(line)) $('#printStatus').textContent = `Aguardando a mesa atingir a temperatura · ${progress}%`;
+      else if (/^G28\b/i.test(line)) $('#printStatus').textContent = `Executando Home dos eixos · ${progress}%`;
+      else $('#printStatus').textContent = `Transmitindo comando ${state.sentLines + 1} de ${state.totalLines} · ${progress}%`;
       await sendAndWait(line);
       state.sentLines++;
       $('#printBar').style.width = `${state.sentLines / state.totalLines * 100}%`;
     }
+    $('#printStatus').textContent = state.cancelPrint ? 'Impressão cancelada' : 'Transmissão concluída';
     toast(state.cancelPrint ? 'Impressão cancelada.' : 'Arquivo transmitido por completo.', state.cancelPrint ? 'warn' : 'ok');
-  } catch (error) { toast(`Impressão interrompida: ${error.message}`, 'warn'); }
+  } catch (error) {
+    $('#printStatus').textContent = `Interrompida: ${error.message}`;
+    log(`IMPRESSÃO INTERROMPIDA: ${error.message}`, 'error');
+    toast(`Impressão interrompida: ${error.message}`, 'warn');
+  }
   finally { state.printing = false; $('#startPrint').disabled = false; $('#pausePrint').disabled = true; $('#cancelPrint').disabled = true; }
 };
 $('#pausePrint').onclick = async () => {
