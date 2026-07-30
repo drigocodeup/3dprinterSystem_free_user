@@ -1,7 +1,11 @@
 node_modules/
 dist/
 .next/
+.vinext/
 next-env.d.ts
 *.log
 panel-preview.png
+panel-*-preview.png
+.edge-debug/
+.chrome-debug/
 .DS_Store

@@ -116,7 +116,43 @@ Somente um programa pode usar a porta COM por vez.
 - Extrusão e retração de filamento.
 - Terminal para comandos G-code.
 - Transmissão de arquivos `.gcode`, `.gco` e `.gc`.
+- Progresso, camada atual, altura Z e estimativas de tempo do Cura.
+- Checkpoint seguro ao concluir cada camada.
+- Armazenamento local do arquivo para recuperação após desconexão.
+- Geração assistida de G-code de recuperação.
 - Cancelamento e parada de emergência.
+
+## Progresso e recuperação após queda de energia
+
+Quando o G-code contém os metadados normalmente gerados pelo Cura, o painel
+mostra:
+
+- Percentual concluído.
+- Camada atual e total de camadas.
+- Tempo decorrido.
+- Tempo restante calculado.
+- Estimativa original do Cura.
+- Altura atual do eixo Z.
+
+Na mudança de camada, o painel envia `M400` e aguarda todos os movimentos
+pendentes terminarem. Somente depois grava no navegador um checkpoint seguro
+com camada, Z, extrusão, posições, temperaturas e próximo comando.
+
+O arquivo original fica armazenado no IndexedDB do navegador usado para
+imprimir. Em caso de perda da conexão USB ou fechamento inesperado, abra
+novamente o painel no **mesmo navegador e perfil**. O cartão **Impressão
+interrompida detectada** mostrará o último checkpoint disponível.
+
+O botão **Preparar retomada** gera um novo arquivo `.gcode` a partir da última
+camada concluída. Antes de utilizá-lo:
+
+1. Confirme que a peça continua firmemente presa à mesa.
+2. Confirme que o eixo Z não caiu, não foi girado e não perdeu sua altura.
+3. Garanta caminho livre para executar Home somente em X e Y.
+4. Acompanhe presencialmente o reaquecimento e a aproximação do bico.
+
+A retomada é assistida, não automática. Se a peça soltou, o Z mudou ou houver
+dúvida sobre a posição física, descarte o checkpoint e reinicie a impressão.
 
 ## Segurança
 
