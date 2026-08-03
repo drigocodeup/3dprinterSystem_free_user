@@ -165,3 +165,64 @@ dúvida sobre a posição física, descarte o checkpoint e reinicie a impressão
 - Não deixe uma impressão USB sem supervisão.
 - Observe a primeira camada e mantenha acesso ao interruptor da impressora.
 - O painel não substitui nivelamento, inspeção elétrica ou manutenção.
+
+## Código-fonte do FreeCAD e do Ollama
+
+Os repositórios oficiais foram baixados como clones rasos, sem o histórico
+completo, nas pastas:
+
+- `FreeCAD\` — código-fonte do modelador 3D.
+- `Ollama\` — código-fonte do servidor local de modelos de linguagem.
+
+Essas pastas estão ignoradas pelo Git deste painel porque cada uma já é um
+repositório independente e ocupa centenas de megabytes.
+
+Para atualizar futuramente, use o PowerShell:
+
+```powershell
+git -C ".\FreeCAD" pull --ff-only
+git -C ".\Ollama" pull --ff-only
+```
+
+O código-fonte baixado **não equivale à instalação**. Para usar o FreeCAD e o
+Ollama agora, prefira os instaladores oficiais para Windows. Não é necessário
+compilar esses projetos para iniciar o desenvolvimento do agente.
+
+No Windows, o método recomendado pela documentação do Ollama é baixar e
+executar o `OllamaSetup.exe`. Depois da instalação, confirme:
+
+```powershell
+ollama --version
+ollama
+```
+
+O comando exibido no site, `irm https://ollama.com/install.ps1 | iex`, também
+instala o Ollama, mas executa diretamente um script obtido da internet. Para
+este projeto, prefira o instalador assinado e visível.
+
+A arquitetura proposta para o agente está em
+[`docs/AGENTE_FREECAD.md`](docs/AGENTE_FREECAD.md).
+
+## Código-fonte dos fatiadores
+
+Também estão disponíveis como repositórios independentes e clones rasos:
+
+- `CuraOpen\` — interface e recursos do UltiMaker Cura.
+- `OrcaOpen\` — código-fonte do OrcaSlicer.
+
+Para atualizar:
+
+```powershell
+git -C ".\CuraOpen" pull --ff-only
+git -C ".\OrcaOpen" pull --ff-only
+```
+
+O procedimento simples `python -m venv`, `pip install -r requirements.txt` e
+`python cura_app.py` não basta para a versão atual do Cura no Windows. O
+ambiente oficial também requer Python 3.12+, Visual Studio/MSVC 2022+, CMake,
+Ninja, Conan e dependências geradas pelo processo de construção.
+
+O OrcaSlicer também é um projeto C++ grande e deve ser construído seguindo sua
+documentação oficial. Para uso cotidiano, prefira os instaladores publicados
+pelos projetos. Os códigos locais serão usados como referência para perfis,
+configurações, recursos de fatiamento e integração do nosso agente.

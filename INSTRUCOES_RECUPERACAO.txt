@@ -1,0 +1,10 @@
+Arquivo de recuperacao ajustado: suporte2_RECUPERACAO_A8PLUS.gcode
+
+Temperaturas iniciais ajustadas para a Anet A8 Plus:
+- Mesa: 50 C
+- Bico: 220 C
+
+Use somente se a peca e o eixo Z nao se moveram desde a interrupcao.
+Inicie o arquivo como uma nova impressao e acompanhe os primeiros movimentos.
+O primeiro movimento deve elevar Z em 5 mm; depois faz home apenas de X e Y.
+Interrompa imediatamente se o bico descer, tocar ou arrastar na peca.

@@ -9,3 +9,9 @@ panel-*-preview.png
 .edge-debug/
 .chrome-debug/
 .DS_Store
+FreeCAD/
+Ollama/
+CuraOpen/
+OrcaOpen/
+Software/
+SoftwareOrgin/
